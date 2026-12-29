@@ -1,0 +1,14 @@
+{
+  "models": [
+    "bomba", "bomba1", "carro", "clarificador", "condensador", "cupon", "horno",
+    "intercambiadorCalor", "pozo", "reboiler", "tanque", "tanque3", "toma-muestra", "valvula",
+    "valvula circular", "valvula2", "valvulacorte", "vasija", "manifold", "node",
+    "assets/chain-link fence", "assets/dry-bush", "assets/elevated vertical tank support stand tower",
+    "assets/heavy-duty-corner fence-post-assembly", "assets/industrial photovoltaic solar panel",
+    "assets/industrial-RTU-instrumentation-control-cabin", "assets/perimeter area lighting pole",
+    "assets/precast-concrete-pipe-sleeper-foundation-block", "assets/pump skid",
+    "assets/safety warning sign pedestal", "assets/safety windsock", "assets/signboard",
+    "assets/telemetry antenna mast", "assets/tree_01_broadleaf", "assets/tree_02_pine",
+    "assets/tree_03_Cypress", "assets/tree_04_acacia", "assets/vehicle-access-sliding-gate", "assets/weed-clump"
+  ]
+}

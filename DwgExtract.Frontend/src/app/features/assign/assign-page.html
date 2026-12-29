@@ -1,0 +1,233 @@
+@if (loading()) {
+  <p class="page muted" aria-live="polite">Cargando el dibujo…</p>
+} @else if (scene(); as s) {
+  <div class="layout">
+    <header class="topbar">
+      <div class="heading">
+        <h1>Asignar figuras</h1>
+        <p class="muted file">{{ s.source.fileName }}</p>
+      </div>
+      <p class="progress" aria-live="polite">
+        <strong>{{ assignedCount() }}</strong> de {{ groups().length }} tipos con figura
+      </p>
+      <div class="actions">
+        <span class="notice" role="status">{{ notice() }}</span>
+        <button
+          type="button"
+          class="btn"
+          [disabled]="saving() || transferring()"
+          title="Descarga la asignación como .json para volver a aplicarla cuando importe el DWG de nuevo"
+          (click)="downloadConfig()"
+        >
+          Descargar configuración
+        </button>
+        <input
+          #configInput
+          type="file"
+          accept=".json,application/json"
+          class="visually-hidden"
+          tabindex="-1"
+          aria-hidden="true"
+          (change)="importConfig($any($event.target))"
+        />
+        <button
+          type="button"
+          class="btn"
+          [disabled]="saving() || transferring()"
+          title="Aplica un .json descargado antes; se aplica lo que coincida con este dibujo"
+          (click)="configInput.click()"
+        >
+          {{ transferring() ? 'Procesando…' : 'Cargar configuración' }}
+        </button>
+        <button type="button" class="btn" [disabled]="!dirty() || saving()" (click)="save()">
+          {{ saving() ? 'Guardando…' : dirty() ? 'Guardar' : 'Guardado' }}
+        </button>
+        <button type="button" class="btn btn-primary" [disabled]="saving()" (click)="view3d()">Ver en 3D</button>
+      </div>
+    </header>
+
+    <div class="banner">
+      @if (error(); as message) {
+        <p class="alert alert-danger" role="alert">{{ message }}</p>
+      }
+      @if (importReport(); as r) {
+        <div class="alert import-report" [class.alert-warning]="r.hasIssues" role="status">
+          <p>
+            <strong>Configuración cargada</strong>{{ r.sourceFileName ? ' desde «' + r.sourceFileName + '»' : '' }}:
+            {{ r.groups }} tipos, {{ r.overrides }} excepciones y {{ r.layerRoles }} capas aplicadas.
+            Revise y pulse <strong>Guardar</strong>.
+          </p>
+          @if (!r.sameDrawing) {
+            <p>El archivo se exportó de otro dibujo o de otra versión de este; solo se aplicó lo que coincide.</p>
+          }
+          @if (r.discardedLineLabels) {
+            <p>Los atributos de rótulo de línea del archivo no eran válidos: se mantienen los actuales.</p>
+          }
+          @if (r.discardedGroups.length + r.discardedOverrides.length + r.discardedLayerRoles.length > 0) {
+            <details>
+              <summary>
+                No aplicados: {{ r.discardedGroups.length }} tipos, {{ r.discardedOverrides.length }} excepciones,
+                {{ r.discardedLayerRoles.length }} capas o tipos de línea (no existen en este dibujo)
+              </summary>
+              <ul class="small mono">
+                @for (item of r.discardedGroups.concat(r.discardedOverrides, r.discardedLayerRoles).slice(0, 50); track $index) {
+                  <li>{{ item }}</li>
+                }
+              </ul>
+            </details>
+          }
+          @if (r.unknownFigures > 0) {
+            <p>{{ r.unknownFigures }} asignaciones usaban figuras que no están en el catálogo y se omitieron.</p>
+          }
+          <button type="button" class="btn btn-sm" (click)="importReport.set(null)">Cerrar</button>
+        </div>
+      }
+    </div>
+
+    <aside class="card column groups" aria-label="Tipos de elemento">
+      <h2>Tipos de elemento</h2>
+      <app-group-list
+        [groups]="groups()"
+        [assignment]="assignment()!"
+        [figureLabel]="figureLabel()"
+        [selected]="selectedGroupKey()"
+        (selectedChange)="selectGroup($event)"
+      />
+    </aside>
+
+    <section class="card column detail" aria-labelledby="detail-title">
+      @if (selectedGroup(); as g) {
+        <div class="detail-head">
+          <app-outline-svg [outline]="g.outline" [size]="64" [label]="'Silueta de ' + g.label" />
+          <div>
+            <h2 id="detail-title">{{ g.label }}</h2>
+            <p class="muted small">
+              {{ g.count }} elementos · capas {{ g.layers.join(', ') }} · origen {{ g.sources.join(', ') }}
+            </p>
+            <p class="small">
+              Figura del grupo: <strong>{{ figureLabel()(assignment()!.groups[g.key]) }}</strong>
+              @if (assignment()!.groups[g.key]) {
+                <button type="button" class="btn btn-sm" (click)="clearGroupFigure()">Quitar</button>
+              }
+            </p>
+            @if (isValveGroup()) {
+              <label class="small closed-valve">
+                <input type="checkbox" [checked]="selectedGroupClosed()" (change)="setGroupClosed($any($event.target).checked)" />
+                Válvula cerrada: corta el paso del fluido (para deducir su sentido)
+              </label>
+            }
+          </div>
+        </div>
+
+        <app-plan-preview
+          class="plan"
+          [scene]="s"
+          [highlightIds]="g.componentIds"
+          [focusedIds]="selectedIdList()"
+          [label]="'Plano con los ' + g.count + ' elementos de ' + g.label + ' resaltados'"
+        />
+
+        <h3 class="instances-title">
+          Elementos
+          <span class="muted small">(sin marcar ninguno, la figura se asigna a todo el grupo; marque algunos para darles otra)</span>
+        </h3>
+        <div class="bulk-bar">
+          <label class="select-all">
+            <input
+              type="checkbox"
+              [checked]="allSelected()"
+              [indeterminate]="someSelected()"
+              (change)="toggleAll($any($event.target).checked)"
+            />
+            Seleccionar todos
+          </label>
+          <span class="small muted" aria-live="polite">
+            {{ selectedComponents().length }} de {{ groupComponents().length }} marcados
+          </span>
+          @if (selectedComponents().length > 0) {
+            <button type="button" class="btn btn-sm" (click)="clearSelection()">Desmarcar</button>
+          }
+          @if (selectedOverrides() > 0) {
+            <button type="button" class="btn btn-sm" (click)="clearSelectedOverrides()">
+              Quitar excepciones de los marcados ({{ selectedOverrides() }})
+            </button>
+          } @else if (groupOverrides() > 0) {
+            <button type="button" class="btn btn-sm" (click)="clearGroupOverrides()">
+              Quitar todas las excepciones ({{ groupOverrides() }})
+            </button>
+          }
+        </div>
+        <ul class="instances">
+          @for (c of groupComponents(); track c.id) {
+            <li [class.selected]="selectedIds().has(c.id)">
+              <label class="instance">
+                <input
+                  type="checkbox"
+                  [checked]="selectedIds().has(c.id)"
+                  (click)="toggleComponent(c.id, $event)"
+                  [attr.aria-label]="'Marcar ' + (c.tag ?? c.id)"
+                />
+                <span class="mono">{{ c.id }}</span>
+                <span>{{ c.tag ?? '—' }}@if (c.nominalSize) { · {{ c.nominalSize }} }</span>
+                <span class="muted">{{ c.layer }}</span>
+                <span [class.override]="isOverride(c)">{{ figureLabel()(figureOfComponent(c)) }}</span>
+              </label>
+              @if (isOverride(c)) {
+                <button type="button" class="btn btn-sm" [attr.aria-label]="'Quitar excepción de ' + c.id" (click)="clearOverride(c)">Quitar excepción</button>
+              }
+            </li>
+          }
+        </ul>
+      } @else {
+        <p class="muted" id="detail-title">El dibujo no tiene componentes. Revise las capas de líneas y pase a la vista 3D.</p>
+      }
+    </section>
+
+    <section class="card column picker" aria-labelledby="picker-title">
+      <h2 id="picker-title">Figura 3D</h2>
+      <p class="target small">
+        @if (selectedComponents().length > 0) {
+          Asignando a
+          <strong>{{ selectedComponents().length }} {{ selectedComponents().length === 1 ? 'elemento marcado' : 'elementos marcados' }}</strong>
+          como excepción.
+          <button type="button" class="btn btn-sm" (click)="clearSelection()">Volver al grupo</button>
+        } @else if (selectedGroup(); as g) {
+          Asignando a <strong>todo el grupo</strong> ({{ g.count }}).
+        }
+      </p>
+      <app-figure-picker
+        [figures]="catalog.figures()"
+        [thumbnails]="catalog.thumbnails()"
+        [selected]="currentFigure()"
+        [disabled]="!selectedGroup()"
+        (picked)="pickFigure($event)"
+      />
+    </section>
+
+    <details class="card layers">
+      <summary>Capas de líneas sueltas</summary>
+      <app-layer-roles [allLayers]="s.layers" [roles]="assignment()!.layerRoles" (changed)="setLayerRole($event)" />
+    </details>
+
+    <details class="card layers">
+      <summary>Tipos de línea (punteadas)</summary>
+      <app-linetype-roles [linetypes]="s.linetypes ?? []" [roles]="assignment()!.linetypeRoles ?? {}" (changed)="setLinetypeRole($event)" />
+    </details>
+
+    <details class="card layers">
+      <summary>Rótulos de línea (segmento y diámetro)</summary>
+      <app-line-label-tags
+        [texts]="s.texts"
+        [tags]="lineLabelTags()"
+        [custom]="!!assignment()!.lineLabels"
+        (changed)="setLineLabelTag($event)"
+        (reset)="resetLineLabelTags()"
+      />
+    </details>
+  </div>
+} @else {
+  <div class="page">
+    <p class="alert alert-danger" role="alert">{{ error() }}</p>
+    <a class="btn" routerLink="/">Subir un dibujo</a>
+  </div>
+}

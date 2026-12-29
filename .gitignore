@@ -1,0 +1,93 @@
+# ===== .NET (DwgExtract.Backend, prototipos) =====
+[Bb]in/
+[Oo]bj/
+[Dd]ebug/
+[Rr]elease/
+x64/
+x86/
+[Ll]og/
+[Ll]ogs/
+TestResults/
+[Tt]est[Rr]esult*/
+*.trx
+coverage*.json
+coverage*.xml
+*.coverage
+*.coveragexml
+
+# Visual Studio / Rider
+.vs/
+*.user
+*.suo
+*.userprefs
+*.userosscache
+*.sln.docstates
+*.rsuser
+.idea/
+*.DotSettings.user
+_ReSharper*/
+
+# NuGet
+*.nupkg
+*.snupkg
+**/packages/*
+!**/packages/build/
+project.lock.json
+project.fragment.lock.json
+
+# Configuración local / secretos (no versionar)
+appsettings.*.local.json
+*.env
+.env*
+!.env.example
+secrets.json
+
+# ===== Angular / Node (DwgExtract.Frontend) =====
+node_modules/
+dist/
+out-tsc/
+tmp/
+.angular/
+.sass-cache/
+coverage/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+testem.log
+__screenshots__/
+
+# VS Code: solo la configuración compartida
+.vscode/*
+!.vscode/settings.json
+!.vscode/tasks.json
+!.vscode/launch.json
+!.vscode/extensions.json
+!.vscode/mcp.json
+.history/
+
+# ===== Claude Code =====
+.claude/settings.local.json
+
+# ===== AutoCAD: copias de seguridad y temporales =====
+*.bak
+*.dwl
+*.dwl2
+*.sv$
+*.ac$
+*.err
+plot.log
+
+# Las pruebas "golden" usan GENERAL BATERIA 2.dwg en la raíz, por eso se versiona.
+# Si el repositorio va a ser público, contiene nombres y datos del proyecto: descomentar para excluirlo.
+# *.dwg
+
+# ===== Sistema operativo =====
+.DS_Store
+Thumbs.db
+ehthumbs.db
+Desktop.ini
+$RECYCLE.BIN/
+*.tmp
+*.swp
+*~

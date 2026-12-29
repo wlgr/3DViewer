@@ -1,0 +1,67 @@
+<div class="page">
+  <h1 class="title">Convertir un dibujo DWG en una escena 3D</h1>
+  <p class="muted intro">
+    Suba un archivo <strong>.dwg</strong> o <strong>.dxf</strong> (AutoCAD, Plant 3D P&amp;ID u otros). El servidor
+    extrae equipos, válvulas, tuberías y textos; después usted elige qué figura 3D representa cada tipo de elemento.
+  </p>
+
+  <div
+    class="dropzone card"
+    [class.dragging]="dragging()"
+    [class.disabled]="busy()"
+    (dragover)="onDragOver($event)"
+    (dragleave)="dragging.set(false)"
+    (drop)="onDrop($event)"
+  >
+    <p class="dropzone-text">Arrastre el archivo aquí o</p>
+    <label class="btn btn-primary" [class.disabled]="busy()">
+      Elegir archivo
+      <input
+        class="visually-hidden"
+        type="file"
+        accept=".dwg,.dxf"
+        [disabled]="busy()"
+        (change)="onFileSelected($event)"
+      />
+    </label>
+    @if (fileName(); as name) {
+      <p class="file-name muted">{{ name }}</p>
+    }
+  </div>
+
+  <div class="status" aria-live="polite">
+    @if (progress() !== null) {
+      <div class="progress-row">
+        <span>Subiendo…</span>
+        <div
+          class="progress"
+          role="progressbar"
+          aria-label="Progreso de la subida"
+          aria-valuemin="0"
+          aria-valuemax="100"
+          [attr.aria-valuenow]="progress()"
+        >
+          <div class="progress-bar" [style.width.%]="progress()"></div>
+        </div>
+        <span>{{ progress() }} %</span>
+      </div>
+    }
+    @if (processing()) {
+      <p class="processing">Leyendo el dibujo e identificando elementos. En archivos grandes puede tardar unos segundos…</p>
+    }
+  </div>
+
+  @if (error(); as message) {
+    <p class="alert alert-danger" role="alert">{{ message }}</p>
+  }
+
+  @if (summary(); as s) {
+    <app-drawing-report [summary]="s" />
+    <div class="actions">
+      <button type="button" class="btn btn-primary" (click)="openAssignment()">
+        Asignar figuras a {{ s.counts.groups }} tipos de elemento
+      </button>
+      <a class="btn" [routerLink]="['/drawings', s.id, 'view']">Ver en 3D sin asignar</a>
+    </div>
+  }
+</div>

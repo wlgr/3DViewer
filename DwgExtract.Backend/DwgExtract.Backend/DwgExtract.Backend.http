@@ -1,0 +1,22 @@
+@host = http://localhost:5092
+@id = REEMPLAZAR_CON_ID
+
+### Subir un dibujo
+POST {{host}}/api/drawings
+Content-Type: multipart/form-data; boundary=dwg
+
+--dwg
+Content-Disposition: form-data; name="file"; filename="GENERAL BATERIA 2.dwg"
+Content-Type: application/octet-stream
+
+< ../../GENERAL BATERIA 2.dwg
+--dwg--
+
+### Resumen
+GET {{host}}/api/drawings/{{id}}
+
+### Grupos
+GET {{host}}/api/drawings/{{id}}/groups
+
+### Asignación
+GET {{host}}/api/drawings/{{id}}/assignments

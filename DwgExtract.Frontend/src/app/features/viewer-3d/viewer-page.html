@@ -1,0 +1,156 @@
+@if (loading()) {
+  <p class="page muted" aria-live="polite">Cargando el dibujo…</p>
+} @else if (scene(); as s) {
+  <div class="viewer-layout">
+    <header class="toolbar">
+      <div class="heading">
+        <h1>Vista 3D</h1>
+        <p class="muted file">{{ s.source.fileName }}</p>
+      </div>
+
+      @if (summary(); as sum) {
+        <p class="summary small">
+          {{ sum.modeled }} con figura · {{ sum.flat }} en silueta · {{ sum.omitted }} omitidos · {{ sum.pipes }} tuberías
+        </p>
+      }
+
+      <div class="controls" role="group" aria-label="Opciones de la vista">
+        <label><input type="checkbox" [checked]="showNames()" (change)="showNames.set($any($event.target).checked)" /> Tags</label>
+        <label><input type="checkbox" [checked]="showTexts()" (change)="showTexts.set($any($event.target).checked)" /> Textos del plano</label>
+        <label><input type="checkbox" [checked]="showFlat()" (change)="showFlat.set($any($event.target).checked)" /> Siluetas y líneas</label>
+        <label><input type="checkbox" [checked]="showFlow()" (change)="showFlow.set($any($event.target).checked)" /> Sentido del flujo</label>
+        <label><input type="checkbox" [checked]="topView()" (change)="topView.set($any($event.target).checked)" /> Vista superior</label>
+        <label class="scale">
+          Escala
+          <input type="range" min="0.25" max="4" step="0.25" [value]="scale()" (change)="setScale($any($event.target).value)" aria-describedby="scale-value" />
+          <span id="scale-value">{{ scale() }}×</span>
+        </label>
+        <button type="button" class="btn btn-sm" (click)="resetRequest.set(resetRequest() + 1)">Encuadrar</button>
+        <button type="button" class="btn btn-sm" [disabled]="!flowlineTable()" (click)="flowlineTableOpen.set(true)">Líneas de flujo</button>
+        <button type="button" class="btn btn-sm" [class.btn-primary]="simulating()" [attr.aria-pressed]="simulating()" (click)="simulating.set(!simulating())">
+          Simular cierre
+        </button>
+        @if (simulating() || closedValves().length > 0) {
+          <span class="highlight-chip" role="status">
+            @if (closure(); as c) {
+              <span class="swatch" [style.background]="closureColors.valve" aria-hidden="true"></span>{{ c.valves.length }} {{ c.valves.length === 1 ? 'válvula cerrada' : 'válvulas cerradas' }} ·
+              <span class="swatch" [style.background]="closureColors.well" aria-hidden="true"></span>{{ c.wells.length }} {{ c.wells.length === 1 ? 'pozo sin salida' : 'pozos sin salida' }} ·
+              <span class="swatch" [style.background]="closureColors.pipe" aria-hidden="true"></span>{{ c.pipes.length }} {{ c.pipes.length === 1 ? 'tubería sin flujo' : 'tuberías sin flujo' }}
+              <button type="button" class="btn btn-sm" (click)="closureDialogOpen.set(true)">Ver impacto</button>
+              <button type="button" class="btn btn-sm" (click)="clearSimulation()">Reabrir todas</button>
+            } @else {
+              Clic en una válvula para cerrarla o reabrirla
+            }
+            @if (simulationNote()) {
+              <span class="muted">{{ simulationNote() }}</span>
+            }
+          </span>
+        }
+        @if (highlight(); as h) {
+          <span class="highlight-chip" role="status">
+            <span class="swatch" [style.background]="h.color" aria-hidden="true"></span>{{ h.label }}
+            <button type="button" class="btn btn-sm" (click)="highlight.set(null)">Quitar resaltado</button>
+          </span>
+        }
+        <a class="btn btn-sm" [routerLink]="['/drawings', id(), 'assign']">Volver a asignar</a>
+      </div>
+    </header>
+
+    <div class="stage">
+      @defer (on immediate) {
+        <app-dwg-viewer-3d
+          [scene]="s"
+          [assignment]="assignment()!"
+          [showNames]="showNames()"
+          [showTexts]="showTexts()"
+          [showFlat]="showFlat()"
+          [showFlow]="showFlow()"
+          [highlight]="highlight()"
+          [topView]="topView()"
+          [scale]="scale()"
+          [selection]="selection()"
+          [focusId]="focusId()"
+          [focusPipeId]="focusPipeId()"
+          [resetRequest]="resetRequest()"
+          (targetClick)="onTargetClick($event)"
+          (connectionsChange)="connections.set($event)"
+          (pipeLinesChange)="pipeLines.set($event)"
+          (equipmentLinesChange)="equipmentLines.set($event)"
+          (flowlineTableChange)="flowlineTable.set($event)"
+          [closedValves]="closedValves()"
+          (closureChange)="closure.set($event)"
+        />
+      } @loading (minimum 200ms) {
+        <p class="muted stage-message">Cargando el motor 3D…</p>
+      } @error {
+        <p class="alert alert-danger stage-message" role="alert">No se pudo cargar el motor 3D.</p>
+      }
+    </div>
+
+    <aside class="side card" aria-label="Elemento seleccionado y búsqueda">
+      <label class="visually-hidden" for="component-search">Buscar elemento por tag, símbolo, segmento de línea o handle</label>
+      <input id="component-search" class="input search" type="search" placeholder="Buscar tag, símbolo, segmento o handle…" [value]="query()" (input)="query.set($any($event.target).value)" />
+      @if (pipeMatches().length > 0) {
+        <ul class="matches" aria-label="Tuberías encontradas por su segmento">
+          @for (m of pipeMatches(); track m.runId) {
+            <li>
+              <button type="button" class="match" (click)="goToPipe(m.runId)">
+                <strong>{{ m.name }}</strong> <span class="muted">{{ m.size ? m.size + ' · ' : '' }}tubería</span>
+              </button>
+            </li>
+          }
+        </ul>
+      }
+      @if (matches().length > 0) {
+        <ul class="matches" aria-label="Resultados de la búsqueda">
+          @for (c of matches(); track c.id) {
+            <li>
+              <button type="button" class="match" (click)="goTo(c.id)">
+                <strong>{{ displayName(c) }}</strong> <span class="muted">{{ c.symbolLabel ?? c.symbol ?? c.groupKey }}</span>
+              </button>
+            </li>
+          }
+        </ul>
+      }
+
+      <p class="muted small hint">
+        Clic sobre un equipo, un nodo o una tubería para seleccionarlo; clic otra vez para ver sus propiedades (en un
+        nodo, sus tuberías).
+        Arrastre para girar, clic derecho para desplazar y rueda para acercar.
+      </p>
+    </aside>
+  </div>
+
+  @if (dialogOpen()) {
+    <app-properties-dialog
+      [sheets]="dialogSheets()"
+      [extras]="dialogExtras()"
+      [changeFigure]="changeFigure()"
+      (closed)="dialogOpen.set(false)"
+    />
+  }
+
+  @if (nodeDialogOpen() && selectedNode(); as node) {
+    <app-node-dialog [node]="node" (pipePicked)="showNodePipe($event)" (highlight)="showHighlight($event)" (closed)="nodeDialogOpen.set(false)" />
+  }
+
+  @if (flowlineTableOpen() && flowlineTable(); as table) {
+    <app-flowline-table-dialog [source]="table" [fileName]="s.source.fileName" (pipePicked)="showFlowline($event)" (closed)="flowlineTableOpen.set(false)" />
+  }
+
+  @if (closureDialogOpen() && closure(); as report) {
+    <app-closure-impact-dialog
+      [report]="report"
+      [fileName]="s.source.fileName"
+      (pipePicked)="showFlowline($event)"
+      (equipmentPicked)="goTo($event)"
+      (valveReopened)="reopenValve($event)"
+      (closed)="closureDialogOpen.set(false)"
+    />
+  }
+} @else {
+  <div class="page">
+    <p class="alert alert-danger" role="alert">{{ error() }}</p>
+    <a class="btn" routerLink="/">Subir un dibujo</a>
+  </div>
+}
