@@ -14,7 +14,7 @@ public static class DrawingEndpoints
 
         group.MapPost("/", Upload)
             .DisableAntiforgery()
-            .WithSummary("Sube un .dwg o .dxf, lo procesa y devuelve el resumen con el reporte de lectura");
+            .WithSummary("Sube un .dwg, .dxf o .pdf vectorial, lo procesa y devuelve el resumen con el reporte de lectura");
         group.MapGet("/{id}", GetSummary).WithSummary("Resumen y reporte de lectura");
         group.MapGet("/{id}/scene", GetScene).WithSummary("Escena neutral (contrato JSON, schemaVersion 1)");
         group.MapGet("/{id}/groups", GetGroups).WithSummary("Grupos de componentes a los que se asigna una figura");

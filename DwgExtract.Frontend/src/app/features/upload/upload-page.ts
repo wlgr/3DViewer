@@ -6,7 +6,7 @@ import { DrawingSummary } from '../../core/models/drawing.models';
 import { DrawingApiService, describeHttpError } from '../../core/services/drawing-api.service';
 import { DrawingReport } from './drawing-report';
 
-const ACCEPTED = ['.dwg', '.dxf'];
+const ACCEPTED = ['.dwg', '.dxf', '.pdf'];
 
 @Component({
   selector: 'app-upload-page',
@@ -61,7 +61,7 @@ export class UploadPage {
     this.summary.set(null);
     this.fileName.set(file.name);
     if (!ACCEPTED.includes(extension)) {
-      this.error.set(`"${file.name}" no es un archivo .dwg o .dxf.`);
+      this.error.set(`"${file.name}" no es un archivo .dwg, .dxf o .pdf.`);
       return;
     }
     this.error.set(null);

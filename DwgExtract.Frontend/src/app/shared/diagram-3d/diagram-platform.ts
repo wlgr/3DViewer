@@ -32,7 +32,7 @@ export const PLATFORMS: Record<PlatformKind, PlatformSpec> = {
 };
 
 const SKID_NAMES = /bomba|pump|valvul|toma-muestra|cupon|motor|compresor/i;
-const TOWER_NAMES = /tanque|tank|vasija|clarificador|condensador|reboiler|intercambiador|horno|separador|torre/i;
+const TOWER_NAMES = /tanque|tank|vasija|clarificador|condensador|reboiler|intercambiador|horno|separador|tratador|torre/i;
 
 /** Plataforma según el nombre del ícono: bombas y equipos pequeños → skid; tanques y recipientes → torre; null si no lo indica. */
 export function platformByName(name: string): PlatformKind | null {

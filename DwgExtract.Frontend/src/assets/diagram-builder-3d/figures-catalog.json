@@ -15,6 +15,7 @@
     { "id": "tanque", "label": "Tanque", "group": "proceso" },
     { "id": "tanque3", "label": "Tanque (variante)", "group": "proceso" },
     { "id": "toma-muestra", "label": "Toma de muestra", "group": "proceso" },
+    { "id": "tratador", "label": "Tratador electrostático", "group": "proceso" },
     { "id": "valvula", "label": "Válvula", "group": "proceso" },
     { "id": "valvula circular", "label": "Válvula circular", "group": "proceso" },
     { "id": "valvula2", "label": "Válvula (variante)", "group": "proceso" },

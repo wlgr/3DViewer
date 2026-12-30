@@ -88,14 +88,37 @@ export function pipeCount(scene: Pick<DrawingScene, 'layers' | 'linetypes' | 'pi
 /** Bloques que se reconocen como nodo del P&ID por su nombre. */
 const NODE_GROUP_LABEL = /^nodos?$/i;
 
+/** Equipos de un plano de planta en PDF ("Planta - Tanque (ATK)"): el backend saca el tipo de la letra del tag. */
+const PLOT_PLAN_GROUP = /^Planta - (\p{L}+) \(/u;
+const PLOT_PLAN_FIGURES: Record<string, string> = {
+  Tanque: 'tanque',
+  Bomba: 'bomba',
+  Separador: 'vasija',
+  Vasija: 'vasija',
+  Tratador: 'tratador',
+  Calentador: 'reboiler',
+  Intercambiador: 'intercambiadorCalor',
+};
+
+function suggestedFigure(group: Pick<ComponentGroupDto, 'key' | 'label'>): string | undefined {
+  const name = groupName(group);
+  if (NODE_GROUP_LABEL.test(name)) return NODE_FIGURE;
+  const kind = PLOT_PLAN_GROUP.exec(name)?.[1];
+  return kind === undefined ? undefined : PLOT_PLAN_FIGURES[kind];
+}
+
 /**
- * Figuras propuestas para los grupos que todavía no tienen una: los bloques llamados "NODO" son nodos. La propuesta no
+ * Figuras propuestas para los grupos que todavía no tienen una: los bloques llamados "NODO" son nodos y los equipos de un
+ * plano de planta en PDF toman la de su tipo. La propuesta no
  * se guarda sola: en la pantalla de asignación queda como un cambio pendiente que el usuario guarda o cambia.
  */
 export function withSuggestedFigures(scene: Pick<DrawingScene, 'groups'>, assignment: FigureAssignment): FigureAssignment {
-  const suggested = scene.groups.filter((g) => assignment.groups[g.key] === undefined && NODE_GROUP_LABEL.test(groupName(g)));
+  const suggested = scene.groups.flatMap((g): [string, string][] => {
+    const figure = assignment.groups[g.key] === undefined ? suggestedFigure(g) : undefined;
+    return figure === undefined ? [] : [[g.key, figure]];
+  });
   if (suggested.length === 0) return assignment;
-  return { ...assignment, groups: { ...assignment.groups, ...Object.fromEntries(suggested.map((g) => [g.key, NODE_FIGURE])) } };
+  return { ...assignment, groups: { ...assignment.groups, ...Object.fromEntries(suggested) } };
 }
 
 /** Nombre del bloque o símbolo del grupo (la clave es "symbol:NODO", "block:NODO"…). */

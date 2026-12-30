@@ -143,6 +143,11 @@ describe('withSuggestedFigures', () => {
     expect(result.groups).toEqual({ 'symbol:NODO': 'node', 'block:Nodos': 'node' });
   });
 
+  it('propone la figura de cada tipo de equipo de un plano de planta; sin figura parecida lo deja pendiente', () => {
+    const plan = ['Tanque (ATK)', 'Separador (ASEP)', 'Tratador (AET)', 'Filtro (AF)', 'AX'].map((name) => ({ key: `symbol:Planta - ${name}`, label: name })) as ComponentGroupDto[];
+    expect(withSuggestedFigures({ groups: plan }, empty()).groups).toEqual({ 'symbol:Planta - Tanque (ATK)': 'tanque', 'symbol:Planta - Separador (ASEP)': 'vasija', 'symbol:Planta - Tratador (AET)': 'tratador' });
+  });
+
   it('no cambia lo que el usuario ya eligió (tampoco "Silueta" u "Omitir")', () => {
     const chosen = { ...empty(), groups: { 'symbol:NODO': OUTLINE_FIGURE, 'block:Nodos': 'valvula' } };
     expect(withSuggestedFigures({ groups }, chosen)).toBe(chosen);

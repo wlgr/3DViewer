@@ -9,6 +9,8 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "DwgExtract.Business", "DwgE
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "DwgExtract.Business.Tests", "DwgExtract.Business.Tests\DwgExtract.Business.Tests.csproj", "{F816A421-19EB-4779-8BE8-1ACA18C01030}"
 EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "DwgExtract.Ocr.Windows", "DwgExtract.Ocr.Windows\DwgExtract.Ocr.Windows.csproj", "{D7F227C3-A3F9-4DC9-91E2-CA42C611B3DB}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -55,6 +57,18 @@ Global
 		{F816A421-19EB-4779-8BE8-1ACA18C01030}.Release|x64.Build.0 = Release|Any CPU
 		{F816A421-19EB-4779-8BE8-1ACA18C01030}.Release|x86.ActiveCfg = Release|Any CPU
 		{F816A421-19EB-4779-8BE8-1ACA18C01030}.Release|x86.Build.0 = Release|Any CPU
+		{D7F227C3-A3F9-4DC9-91E2-CA42C611B3DB}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{D7F227C3-A3F9-4DC9-91E2-CA42C611B3DB}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{D7F227C3-A3F9-4DC9-91E2-CA42C611B3DB}.Debug|x64.ActiveCfg = Debug|Any CPU
+		{D7F227C3-A3F9-4DC9-91E2-CA42C611B3DB}.Debug|x64.Build.0 = Debug|Any CPU
+		{D7F227C3-A3F9-4DC9-91E2-CA42C611B3DB}.Debug|x86.ActiveCfg = Debug|Any CPU
+		{D7F227C3-A3F9-4DC9-91E2-CA42C611B3DB}.Debug|x86.Build.0 = Debug|Any CPU
+		{D7F227C3-A3F9-4DC9-91E2-CA42C611B3DB}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{D7F227C3-A3F9-4DC9-91E2-CA42C611B3DB}.Release|Any CPU.Build.0 = Release|Any CPU
+		{D7F227C3-A3F9-4DC9-91E2-CA42C611B3DB}.Release|x64.ActiveCfg = Release|Any CPU
+		{D7F227C3-A3F9-4DC9-91E2-CA42C611B3DB}.Release|x64.Build.0 = Release|Any CPU
+		{D7F227C3-A3F9-4DC9-91E2-CA42C611B3DB}.Release|x86.ActiveCfg = Release|Any CPU
+		{D7F227C3-A3F9-4DC9-91E2-CA42C611B3DB}.Release|x86.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE

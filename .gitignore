@@ -82,6 +82,12 @@ plot.log
 # Si el repositorio va a ser público, contiene nombres y datos del proyecto: descomentar para excluirlo.
 # *.dwg
 
+# ===== Planos en PDF: contienen datos de los proyectos =====
+*.[pP][dD][fF]
+
+# ===== Blender: copias de seguridad (el .blend sí se versiona) =====
+*.blend[0-9]*
+
 # ===== Sistema operativo =====
 .DS_Store
 Thumbs.db

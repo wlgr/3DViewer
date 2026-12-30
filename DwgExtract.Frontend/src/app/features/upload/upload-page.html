@@ -1,8 +1,13 @@
 <div class="page">
-  <h1 class="title">Convertir un dibujo DWG en una escena 3D</h1>
+  <h1 class="title">Convertir un plano en una escena 3D</h1>
   <p class="muted intro">
-    Suba un archivo <strong>.dwg</strong> o <strong>.dxf</strong> (AutoCAD, Plant 3D P&amp;ID u otros). El servidor
-    extrae equipos, válvulas, tuberías y textos; después usted elige qué figura 3D representa cada tipo de elemento.
+    Suba un archivo <strong>.dwg</strong> o <strong>.dxf</strong> (AutoCAD, Plant 3D P&amp;ID u otros), o un <strong>.pdf</strong>
+    exportado desde el programa de CAD (no escaneado). El servidor extrae equipos, válvulas, tuberías y textos; después usted
+    elige qué figura 3D representa cada tipo de elemento.
+  </p>
+
+  <p class="muted intro">
+    Si tiene el DWG, prefiéralo: en un PDF los símbolos, las tuberías y los tags se deducen del dibujo y hay que revisarlos.
   </p>
 
   <div
@@ -19,7 +24,7 @@
       <input
         class="visually-hidden"
         type="file"
-        accept=".dwg,.dxf"
+        accept=".dwg,.dxf,.pdf"
         [disabled]="busy()"
         (change)="onFileSelected($event)"
       />

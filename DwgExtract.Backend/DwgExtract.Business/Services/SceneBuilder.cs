@@ -71,7 +71,7 @@ public sealed class SceneBuilder(
         }
 
         // Sin líneas inteligentes, los símbolos dibujados con líneas sueltas (bloques explotados) también son componentes
-        if (context.Pipes.Count == 0)
+        if (context.Pipes.Count == 0 && !read.IsPlotPlan)
         {
             var loose = looseSymbolDetector.Detect(document, context.Lines, components, gapTolerance);
             components.AddRange(loose.Components);
@@ -133,7 +133,7 @@ public sealed class SceneBuilder(
 
         var groups = grouper.Group(components, componentDtos);
         var header = document.Header;
-        var producer = Producer(document);
+        var producer = read.Producer ?? Producer(document);
         var plant = plantReader.Read(document, out var plantWarning);
         if (plant is not null) pipeDtos = pipeDtos.Select(p => FollowPlantFlow(p, plant)).ToList();
         var nozzles = nozzleResolver.Resolve(componentDtos, plant);
@@ -162,7 +162,7 @@ public sealed class SceneBuilder(
 
         // Con líneas de proceso inteligentes las líneas sueltas no son la red; sin ellas, la geometría la reconoce
         var rolesByName = RolesByName(document, context);
-        var detection = context.Pipes.Count == 0
+        var detection = context.Pipes.Count == 0 && !read.IsPlotPlan
             ? pipeLayerDetector.Detect(context.Lines, components, gapTolerance,
                 rolesByName.Where(r => r.Value == LayerRoles.Pipe).Select(r => r.Key).ToHashSet(StringComparer.OrdinalIgnoreCase))
             : PipeLayerDetection.None;

@@ -4,11 +4,13 @@ using DwgExtract.Business.Matching;
 using DwgExtract.Business.Options;
 using DwgExtract.Business.Plant;
 using DwgExtract.Business.Reading;
+using DwgExtract.Business.Reading.Pdf;
 using DwgExtract.Business.Repositories;
 using DwgExtract.Business.Services;
 using DwgExtract.Business.Topology;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.DependencyInjection.Extensions;
 
 namespace DwgExtract.Business;
 
@@ -19,7 +21,11 @@ public static class DependencyInjection
         services.Configure<DwgExtractOptions>(configuration.GetSection(DwgExtractOptions.SectionName));
         services.AddMemoryCache();
 
+        // Cada lector atiende sus extensiones; el de DWG va de último: es el que se obtiene al pedir un solo IDwgReader
+        services.AddSingleton<IDwgReader, PdfDrawingReader>();
         services.AddSingleton<IDwgReader, AcadSharpDwgReader>();
+        // OCR para los PDF con letras de trazo: el que registre la aplicación, si el sistema tiene uno
+        services.TryAddSingleton<ITextRecognizer, NoTextRecognizer>();
 
         // Handlers: se evalúan por prioridad; para un producto nuevo (MEP, Civil 3D…) basta con registrar otro
         services.AddSingleton<IEntityHandler, PipeObjectHandler>();

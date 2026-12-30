@@ -581,7 +581,7 @@ public sealed class SyntheticDrawingTests
     {
         using var services = TestServices.Create();
         var drawings = services.GetRequiredService<IDrawingService>();
-        await Assert.ThrowsExceptionAsync<UnsupportedDrawingException>(() => drawings.UploadAsync(new MemoryStream([1, 2, 3]), "plano.pdf"));
+        await Assert.ThrowsExceptionAsync<UnsupportedDrawingException>(() => drawings.UploadAsync(new MemoryStream([1, 2, 3]), "plano.png"));
         await Assert.ThrowsExceptionAsync<UnsupportedDrawingException>(() => drawings.UploadAsync(new MemoryStream(), "vacio.dwg"));
         await Assert.ThrowsExceptionAsync<DrawingReadException>(() => drawings.UploadAsync(new MemoryStream("no es un dwg"u8.ToArray()), "roto.dwg"));
     }

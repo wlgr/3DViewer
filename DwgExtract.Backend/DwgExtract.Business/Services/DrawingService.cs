@@ -8,7 +8,7 @@ using Microsoft.Extensions.Options;
 namespace DwgExtract.Business.Services;
 
 public sealed class DrawingService(
-    IDwgReader reader,
+    IEnumerable<IDwgReader> readers,
     ISceneBuilder sceneBuilder,
     IDrawingRepository repository,
     IOptions<DwgExtractOptions> options) : IDrawingService
@@ -18,8 +18,8 @@ public sealed class DrawingService(
     public async Task<DrawingSummary> UploadAsync(Stream content, string fileName, CancellationToken cancellationToken = default)
     {
         fileName = Path.GetFileName(fileName);
-        if (!reader.Supports(fileName))
-            throw new UnsupportedDrawingException($"'{fileName}' no es un archivo .dwg o .dxf.");
+        var reader = readers.FirstOrDefault(r => r.Supports(fileName))
+            ?? throw new UnsupportedDrawingException($"'{fileName}' no es un archivo .dwg, .dxf o .pdf.");
 
         // Copia en memoria: el lector necesita un stream con posición y el hash identifica el archivo
         var maxBytes = (long)_options.MaxUploadMegabytes * 1024 * 1024;

@@ -5,6 +5,9 @@ using Microsoft.AspNetCore.Http.Features;
 
 var builder = WebApplication.CreateBuilder(args);
 
+#if WINDOWS
+builder.Services.AddSingleton<DwgExtract.Business.Abstractions.ITextRecognizer, DwgExtract.Ocr.Windows.WindowsTextRecognizer>();
+#endif
 builder.Services.AddDwgExtractBusiness(builder.Configuration);
 builder.Services.AddProblemDetails();
 builder.Services.AddEndpointsApiExplorer();

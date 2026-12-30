@@ -3,7 +3,7 @@ import { platformByName, recommendedPlatform } from './diagram-platform';
 describe('diagram-platform: plataforma por equipo', () => {
   it('bombas y equipos pequeños van en el skid; tanques y recipientes en la torre', () => {
     expect(['bomba', 'bomba1', 'valvula circular', 'toma-muestra'].map(platformByName)).toEqual(['skid', 'skid', 'skid', 'skid']);
-    expect(['tanque', 'tanque3', 'vasija', 'clarificador', 'intercambiadorCalor'].map(platformByName)).toEqual(['tower', 'tower', 'tower', 'tower', 'tower']);
+    expect(['tanque', 'tanque3', 'vasija', 'clarificador', 'intercambiadorCalor', 'tratador'].map(platformByName)).toEqual(['tower', 'tower', 'tower', 'tower', 'tower', 'tower']);
     expect(platformByName('pozo')).toBeNull();
   });
 

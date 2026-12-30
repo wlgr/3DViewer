@@ -84,4 +84,16 @@ public sealed class DwgExtractOptions
     /// número de veces su lado mayor por cada lado no cuenta para los extents ni para decidir contenedores.
     /// </summary>
     public double OutlierSpanFactor { get; set; } = 1.0;
+
+    /// <summary>Regex de un tag de equipo en los textos de un PDF: 16V-1001, P-101A, 16VRU-2491…</summary>
+    public string PdfTagPattern { get; set; } = @"\d{0,3}[A-Z]{1,5}-\d{3,5}(?:[A-Z](?![A-Z.]))?";
+
+    /// <summary>Un PDF con capas y tags de texto se lee como plano de planta si tiene al menos tantos trazos (o capas de áreas clasificadas).</summary>
+    public int PdfPlotPlanMinPaths { get; set; } = 100_000;
+
+    /// <summary>Distancia máxima de un tag al símbolo que nombra en un PDF, en puntos de una hoja de 1224 (tamaño B).</summary>
+    public double PdfTagDistance { get; set; } = 25;
+
+    /// <summary>Tamaño mínimo de un símbolo de PDF para recibir un tag de equipo (más pequeño es una válvula o un accesorio), en puntos de una hoja de 1224.</summary>
+    public double PdfMinEquipmentSize { get; set; } = 7.5;
 }
